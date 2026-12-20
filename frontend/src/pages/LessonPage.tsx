@@ -3,6 +3,8 @@ import { apiAddBookmark, apiAddNote, apiCompleteLesson, apiLesson, apiNotes, api
 import { dataSaver, enqueue, getToken } from '../auth';
 import { t } from '../i18n';
 import type { Lang, LessonDetail, QuizDetail, QuizResult } from '../types';
+import NativeMedia from '../components/NativeMedia';
+import LocalAiCard from '../components/LocalAiCard';
 
 export default function LessonPage({ lang, go, lessonId }: { lang: Lang; go: (p: string, id?: number) => void; lessonId: number }) {
   const [lesson, setLesson] = useState<LessonDetail | null>(null);
@@ -88,22 +90,14 @@ export default function LessonPage({ lang, go, lessonId }: { lang: Lang; go: (p:
           {done && <span className="badge green">✓ {t('completed', lang)}</span>}
         </div>
 
-        {/* Video: only load on tap in data-saver mode */}
-        {lesson.video_url && (
-          saver ? (
-            <a className="btn ghost" href={lesson.video_url} target="_blank" rel="noreferrer" style={{ marginBottom: 10 }}>
-              🎬 {saver ? 'Load video (~' + lesson.estimate_mb + ' MB)' : 'Watch video'}
-            </a>
-          ) : (
-            <div className="lesson-poster-wrap">
-              <img className="lesson-poster" src="/images/gramshiksha-math-lesson.jpg" alt="Teacher introducing a mathematics lesson" />
-              <span className="lesson-poster-controls">▶ 4:32 / 5:00</span>
-              <span className="lesson-poster-links">🎬 <a href={lesson.video_url} target="_blank" rel="noreferrer">open video</a>
-              {lesson.video_url_low && <> · <a href={lesson.video_url_low} target="_blank" rel="noreferrer" style={{ color: '#93C5FD' }}>240p</a></>}
-              </span>
-            </div>
-          )
-        )}
+        {/* Approved media stays inside the lesson workspace; data saver still
+            requires an explicit tap before any large media is loaded. */}
+        {lesson.video_url && <NativeMedia
+          url={lesson.video_url}
+          lowUrl={lesson.video_url_low}
+          title={lesson.title}
+          dataSaver={saver}
+        />}
 
         <p style={{ whiteSpace: 'pre-line', lineHeight: 1.8 }}>{lesson.body}</p>
 
@@ -125,6 +119,7 @@ export default function LessonPage({ lang, go, lessonId }: { lang: Lang; go: (p:
       </main>
 
       <aside className="lesson-sidebar">
+        <LocalAiCard />
         <div className="card lesson-notes-card">
           <div className="lesson-tabs"><strong>Notes</strong><span>Transcript</span><span>Download</span><span>Discussion</span></div>
           <h3>📝 {t('myNotes', lang)}</h3>
