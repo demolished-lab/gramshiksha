@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { apiPracticeAnswer, apiPracticeQuestions, apiWeakTopics } from '../api';
+import { apiBoards, apiPracticeAnswer, apiPracticeQuestions, apiSubjects, apiWeakTopics } from '../api';
 import { getToken, enqueue } from '../auth';
-import { t } from '../i18n';
+import { pick, t } from '../i18n';
 import AdSlot from '../components/AdSlot';
-import type { Lang, Question, WeakTopics } from '../types';
+import type { Lang, Question, Subject, WeakTopics } from '../types';
+
+const GRADES = Array.from({ length: 12 }, (_, i) => i + 1);
 
 export default function Practice({ lang }: { lang: Lang }) {
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -14,6 +16,12 @@ export default function Practice({ lang }: { lang: Lang }) {
   const [stats, setStats] = useState({ attempted: 0, correct: 0 });
   const [weak, setWeak] = useState<WeakTopics | null>(null);
   const [difficulty, setDifficulty] = useState('');
+  // Class / board / subject scope. The backend has always accepted these;
+  // without them every learner got the same mixed set, so a Class 1 child
+  // could be asked about cell organelles.
+  const [scope, setScope] = useState({ grade: '', board: '', subject: '' });
+  const [boards, setBoards] = useState<{ id: number; name: string }[]>([]);
+  const [subjects, setSubjects] = useState<Subject[]>([]);
   const [error, setError] = useState('');
   // An empty question set is a valid answer, not a permanent skeleton. Keep
   // loading separate from the error so a class with no questions gets a way
@@ -22,12 +30,33 @@ export default function Practice({ lang }: { lang: Lang }) {
   const [flagged, setFlagged] = useState<number[]>([]);
   const [answered, setAnswered] = useState<number[]>([]);
 
-  const load = (diff: string) => {
+  const load = (diff: string, next = scope) => {
     setQuestions([]); setIdx(0); setFeedback(null); setChosen(null);
     setFlagged([]); setAnswered([]); setError(''); setLoading(true);
-    apiPracticeQuestions({ difficulty: diff || undefined, limit: 10, lang })
+    apiPracticeQuestions({
+      class_grade: next.grade ? Number(next.grade) : undefined,
+      board: next.board || undefined,
+      subject_name: next.subject || undefined,
+      difficulty: diff || undefined, limit: 10, lang,
+    })
       .then((rows) => { setQuestions(rows); setLoading(false); })
       .catch((e) => { setError(String(e)); setLoading(false); });
+  };
+
+  useEffect(() => { apiBoards().then(setBoards).catch(() => {}); }, []);
+  useEffect(() => {
+    if (scope.grade && scope.board) apiSubjects(Number(scope.grade), scope.board).then(setSubjects).catch(() => setSubjects([]));
+    else setSubjects([]);
+  }, [scope.grade, scope.board]);
+
+  const setScopeAndLoad = (patch: Partial<typeof scope>) => {
+    const next = { ...scope, ...patch };
+    // A different class or board has a different subject list: never keep a
+    // subject the learner can no longer see, or a level the set may not have.
+    if ('grade' in patch || 'board' in patch) next.subject = '';
+    setScope(next);
+    setDifficulty('');
+    load('', next);
   };
 
   useEffect(() => {
@@ -79,6 +108,21 @@ export default function Practice({ lang }: { lang: Lang }) {
           ))}
         </div>
       )}
+
+      <div className="card" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 8 }}>
+        <select value={scope.grade} onChange={(e) => setScopeAndLoad({ grade: e.target.value })} aria-label="Class">
+          <option value="">Class: all</option>
+          {GRADES.map((g) => <option key={g} value={g}>Class {g}</option>)}
+        </select>
+        <select value={scope.board} onChange={(e) => setScopeAndLoad({ board: e.target.value })} aria-label="Board">
+          <option value="">Board: all</option>
+          {boards.map((b) => <option key={b.id} value={b.name}>{b.name}</option>)}
+        </select>
+        <select value={scope.subject} onChange={(e) => setScopeAndLoad({ subject: e.target.value })} aria-label="Subject" disabled={!subjects.length}>
+          <option value="">Subject: all</option>
+          {subjects.map((s) => <option key={s.id} value={s.name_en}>{pick(lang, s.name_en, s.name_hi, s.name_mr)}</option>)}
+        </select>
+      </div>
 
       <div className="quiz-shell">
       <div className="card quiz-main">
