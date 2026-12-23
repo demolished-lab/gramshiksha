@@ -14,13 +14,21 @@ export default function LessonPage({ lang, go, lessonId }: { lang: Lang; go: (p:
   const [quiz, setQuiz] = useState<QuizDetail | null>(null);
   const [quizResult, setQuizResult] = useState<QuizResult | null>(null);
   const [error, setError] = useState('');
+  const [locked, setLocked] = useState(false);
   const saver = dataSaver();
 
   useEffect(() => {
+    setLocked(false);
     apiLesson(lessonId, lang).then((l) => {
       setLesson(l);
       setDone(l.completed);
-    }).catch((e) => setError(String(e)));
+    }).catch((e) => {
+      // 401/403 is the sign-in wall, not a failure: no retry gets past it,
+      // so the page has to ask for a login instead of "try again".
+      const status = (e as { status?: number }).status;
+      setLocked(status === 401 || status === 403);
+      setError(String(e));
+    });
     if (getToken()) apiNotes(lessonId).then(setNotes).catch(() => {});
   }, [lessonId, lang]);
 
@@ -71,6 +79,15 @@ export default function LessonPage({ lang, go, lessonId }: { lang: Lang; go: (p:
     }
   };
 
+  if (error && !lesson && locked) {
+    return (
+      <div className="card empty-state">
+        <div className="icon">🔒</div>
+        <p>{t('loginToOpenLesson', lang)}</p>
+        <a className="btn" href="/login/student">{t('login', lang)}</a>
+      </div>
+    );
+  }
   if (error && !lesson) return <p className="error">{t('errorLoad', lang)}</p>;
   if (!lesson) return <div><div className="skeleton" style={{ width: '40%' }} /><div className="skeleton" style={{ height: 120 }} /><div className="skeleton" /></div>;
 
