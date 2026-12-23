@@ -40,7 +40,9 @@ export default function Landing({ lang, go, onLogin }: { lang: Lang; go: (p: str
         <div className="hero-visual" role="img" aria-label={t('heroImageLabel', lang)}>
           <div className="hero-visual-orbit orbit-one" aria-hidden="true" />
           <div className="hero-visual-orbit orbit-two" aria-hidden="true" />
-          <div className="student-illustration"><img src="/images/gramshiksha-hero-classroom.jpg" alt="" /><span className="student-card">{t('heroCardLine', lang)}<br /><strong>{t('heroCardEmphasis', lang)}</strong></span></div>
+          {/* The blob shows only the middle strip of the 1600px photo (cover + centre), so
+              that strip ships as WebP; the full JPEG stays as fallback and share image. */}
+          <div className="student-illustration"><picture><source type="image/webp" srcSet="/images/gramshiksha-hero-classroom-735.webp" /><img src="/images/gramshiksha-hero-classroom.jpg" alt="" decoding="async" /></picture><span className="student-card">{t('heroCardLine', lang)}<br /><strong>{t('heroCardEmphasis', lang)}</strong></span></div>
           <div className="floating-topic topic-book" aria-hidden="true">📚<small>{t('learn', lang)}</small></div>
           <div className="floating-topic topic-star" aria-hidden="true">✦<small>{t('grow', lang)}</small></div>
         </div>
