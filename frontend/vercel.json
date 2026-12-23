@@ -63,7 +63,7 @@
       ]
     },
     {
-      "source": "/(dashboard|studio|progress|downloads|teacher|parent|admin|course|lesson|login|doubts)(/.*)?",
+      "source": "/(dashboard|studio|progress|downloads|teacher|parent|admin|lesson|login|doubts)(/.*)?",
       "headers": [
         {
           "key": "X-Robots-Tag",
@@ -77,6 +77,15 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/images/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800, stale-while-revalidate=604800"
         }
       ]
     },

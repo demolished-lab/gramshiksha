@@ -10,6 +10,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { courseSchema } from './course-schema.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
@@ -128,8 +129,46 @@ for (const entry of staticEntries) {
   await writeFile(file, withHead(entry), 'utf8');
 }
 
-const sitemapEntries = entries
-  .filter((entry) => entry.sitemap)
+// One page per course, so every /course/<id> URL carries the real title,
+// description, robots and Course JSON-LD before any JavaScript runs. Course
+// cards are plain links now, and this is what makes those links land on real
+// content for a crawler or a shared link preview.
+let courseEntries = [];
+try {
+  const res = await fetch(`${site}/api/courses?limit=100&sort=popular`, {
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (!res.ok) throw new Error(`API ${res.status}`);
+  const payload = await res.json();
+  courseEntries = (payload.items ?? []).map((c) => ({
+    path: `/course/${c.id}`,
+    // Seed titles already read "Physics — Class 11 (CBSE)"; repeating the
+    // class and board after that just doubles them in the tab.
+    title: `${c.title_en} | GramShiksha Academy`,
+    description: c.desc_en,
+    robots: 'index, follow',
+    sitemap: true,
+    priority: 0.6,
+    changefreq: 'weekly',
+    h1: c.title_en,
+    summary: c.desc_en,
+    schema: courseSchema(c, `${site}/course/${c.id}`),
+  }));
+  for (const entry of courseEntries) {
+    const file = join(dist, `${entry.path}.html`);
+    await mkdir(dirname(file), { recursive: true });
+    await writeFile(file, withHead(entry), 'utf8');
+  }
+} catch (err) {
+  // A sleeping free-tier backend must never fail the frontend build; the
+  // route then falls back to the client-rendered shell as before.
+  console.warn(`SEO: course pages skipped (${err instanceof Error ? err.message : err})`);
+}
+
+const sitemapEntries = [
+  ...entries.filter((entry) => entry.sitemap),
+  ...courseEntries,
+]
   .map((entry) => {
     const loc = `${site}${entry.path === '/' ? '/' : entry.path}`;
     return [
@@ -150,4 +189,4 @@ ${sitemapEntries}
 `;
 await writeFile(join(dist, 'sitemap.xml'), sitemap, 'utf8');
 
-console.log(`SEO: wrote ${staticEntries.length} static pages and ${sitemapEntries ? sitemapEntries.split('<url>').length - 1 : 0} sitemap URLs.`);
+console.log(`SEO: wrote ${staticEntries.length + courseEntries.length} static pages and ${sitemapEntries ? sitemapEntries.split('<url>').length - 1 : 0} sitemap URLs.`);

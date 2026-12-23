@@ -36,13 +36,19 @@ describe('SEO route table', () => {
     expect(seoForPath('/explore/abc')).toBeNull();
   });
 
-  it('keeps private and dynamic screens out of the index', () => {
+  it('keeps private screens and un-previewed lessons out of the index', () => {
     for (const path of ['/dashboard', '/progress', '/downloads', '/teacher',
-      '/parent', '/admin', '/login', '/login/student', '/doubts', '/course/42', '/lesson/7']) {
+      '/parent', '/admin', '/login', '/login/student', '/doubts', '/lesson/7']) {
       expect(seoForPath(path)?.robots, path).toContain('noindex');
     }
     expect(seoForPath('/course/42')?.sitemap).toBeUndefined();
     expect(seoForPath('/no-such-page')).toBeNull();
+  });
+
+  it('lets course pages be indexed: each one is a public, linkable catalogue entry', () => {
+    expect(seoForPath('/course/42')?.robots).toBe('index, follow');
+    expect(seoForPath('/course/0')).toBeNull();
+    expect(seoForPath('/course/abc')).toBeNull();
   });
 
   it('gives the legal pages real search metadata', () => {

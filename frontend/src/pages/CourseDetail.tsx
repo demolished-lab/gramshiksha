@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { apiCourse, apiEnroll, apiMyCourses, apiProgressSummary } from '../api';
 import { getToken } from '../auth';
 import { pick, t } from '../i18n';
+import { applyPageSeo, canonicalUrl } from '../seo';
+import { courseSchema } from '../../scripts/course-schema.mjs';
 import type { Course, Lang, ProgressSummary } from '../types';
 
 export default function CourseDetail({ lang, go, courseId }: { lang: Lang; go: (p: string, id?: number) => void; courseId: number }) {
@@ -17,6 +19,17 @@ export default function CourseDetail({ lang, go, courseId }: { lang: Lang; go: (
       apiMyCourses().then((mine) => setEnrolled(mine.some((c) => c.id === courseId))).catch(() => {});
     }
   }, [courseId]);
+
+  // The route table only knows "Course | GramShiksha Academy". Put the real
+  // name in the tab, the share preview and the structured data once it arrives.
+  useEffect(() => {
+    if (!course) return;
+    applyPageSeo(
+      `${pick(lang, course.title_en, course.title_hi, course.title_mr)} | GramShiksha Academy`,
+      pick(lang, course.desc_en, course.desc_hi, course.desc_mr),
+      courseSchema(course, canonicalUrl(`/course/${course.id}`)),
+    );
+  }, [course, lang]);
 
   const enroll = async () => {
     if (!getToken()) { go('home'); return; }
@@ -46,12 +59,13 @@ export default function CourseDetail({ lang, go, courseId }: { lang: Lang; go: (
           <span className="badge">Class {course.class_grade}</span>
           <span className="badge">{course.board}</span>
           <span className="badge gray">{course.difficulty}</span>
-          <span className="badge orange">★ {course.rating}</span>
+          {course.ratings_count > 0 && <span className="badge orange">★ {course.rating}</span>}
           <span className="badge green">₹0</span>
         </div>
         <p className="muted">{pick(lang, course.desc_en, course.desc_hi, course.desc_mr)}</p>
         <p className="muted" style={{ marginBottom: 0 }}>
-          📖 {totalLessons} lessons · ⏱ {Math.round(course.duration_min / 60)}h · 👥 {course.students_count}
+          📖 {totalLessons} lessons · ⏱ {Math.round(course.duration_min / 60)}h
+          {course.students_count > 0 ? <> · 👥 {course.students_count}</> : ' · 🆕'}
         </p>
         {!enrolled && (
           <>

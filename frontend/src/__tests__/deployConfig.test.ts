@@ -117,5 +117,25 @@ describe('vercel.json delivery config', () => {
       key: 'X-Robots-Tag',
       value: 'noindex, nofollow',
     });
+    // A course page is public catalogue content; lessons stay out until they
+    // can be previewed without an account.
+    expect(noindex?.source).toContain('|lesson|');
+    expect(noindex?.source).not.toContain('|course|');
+  });
+
+  it('lets a prerendered course page win over the SPA fallback', () => {
+    // generate-seo-pages.mjs writes course/<id>.html. Vercel checks the
+    // filesystem before applying rewrites, so the prerendered page wins when
+    // it exists and the SPA serves the route when it does not (API asleep at
+    // build time). Pin the plain rewrite so this contract is explicit.
+    expect(config.rewrites.find((r) => r.source === '/course/:id'))
+      .toEqual({ source: '/course/:id', destination: '/' });
+  });
+
+  it('caches images between visits', () => {
+    // Un-hashed files under /images/ used to be revalidated on every visit.
+    expect(headerValue('/images/(.*)', 'Cache-Control')).toBe(
+      'public, max-age=604800, stale-while-revalidate=604800',
+    );
   });
 });
