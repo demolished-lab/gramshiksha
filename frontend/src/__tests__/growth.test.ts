@@ -68,6 +68,19 @@ describe('growth config', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it('shares one request between callers that arrive together', async () => {
+    // Several parts of the shell ask for the config on first paint. Each one
+    // used to find the cache still empty and start its own fetch.
+    const cfg = { ...OFF_CONFIG, referral_enabled: true };
+    let respond!: (response: Response) => void;
+    fetchMock.mockImplementation(() => new Promise<Response>((done) => { respond = done; }));
+    const calls = [fetchGrowthConfig(), fetchGrowthConfig(), fetchGrowthConfig()];
+    respond(new Response(JSON.stringify(cfg), { status: 200 }));
+
+    expect(await Promise.all(calls)).toEqual([cfg, cfg, cfg]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it('fails closed when the API is down', async () => {
     fetchMock.mockRejectedValue(new Error('network down'));
     const cfg = await fetchGrowthConfig();
