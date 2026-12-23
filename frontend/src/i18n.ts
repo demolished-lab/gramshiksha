@@ -111,6 +111,8 @@ const S: Record<string, [string, string, string]> = {
   studyTime: ['Study time', 'पढ़ाई का समय', 'अभ्यासाचा वेळ'],
   needHelp: ['Needs practice', 'अभ्यास चाहिए', 'सरावाची गरज'],
   students: ['Students', 'छात्र', 'विद्यार्थी'],
+  newCourse: ['New', 'नया', 'नवीन'],
+  loginToOpenLesson: ['Sign in to open this lesson.', 'यह पाठ खोलने के लिए लॉग इन करें।', 'हा धडा उघडण्यासाठी लॉग इन करा.'],
   approve: ['Approve', 'स्वीकृत', 'मंजूर'],
   reject: ['Reject', 'अस्वीकृत', 'नाकार'],
   pending: ['Pending review', 'समीक्षा लंबित', 'तपासणी प्रलंबित'],
