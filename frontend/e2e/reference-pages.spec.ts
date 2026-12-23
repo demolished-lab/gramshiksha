@@ -93,7 +93,10 @@ test('homepage matches the reference and loads original classroom photography', 
   await expect(hero).toBeVisible();
   const photograph = page.locator('.student-illustration img');
   await photograph.scrollIntoViewIfNeeded();
-  await expect.poll(() => photograph.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(1000);
+  // The blob only ever shows the middle 735px of the photo, and that strip is
+  // what ships (as WebP); anything still loading at full width is the fallback.
+  await expect.poll(() => photograph.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(700);
+  await expect.poll(() => photograph.evaluate((image: HTMLImageElement) => image.currentSrc)).toMatch(/-735\.webp$/);
   await expect(page.locator('.band-image img')).toHaveCount(4);
 });
 
