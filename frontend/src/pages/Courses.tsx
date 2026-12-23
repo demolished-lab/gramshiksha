@@ -93,23 +93,41 @@ export default function Courses({ lang, go }: { lang: Lang; go: (p: string, id?:
 
       <div className="grid-cards">
         {courses.map((c) => (
-          <div className="card course-card" key={c.id} style={{ cursor: 'pointer' }} onClick={() => go('course', c.id)}>
-            <div className="thumb" style={{ background: c.thumb_color }}>{pick(lang, c.title_en, c.title_hi, c.title_mr).charAt(0)}</div>
-            <strong>{pick(lang, c.title_en, c.title_hi, c.title_mr)}</strong>
-            <div className="muted" style={{ margin: '4px 0 8px' }}>
-              Class {c.class_grade} · {c.board}
-            </div>
-            <div>
-              <span className="badge">{c.difficulty}</span>
-              {c.stream && <span className="badge gray">{streamName(c.stream, lang)}</span>}
-              <span className="badge gray">⏱ {Math.round(c.duration_min / 60)}h</span>
-              <span className="badge orange">★ {c.rating}</span>
-            </div>
-            <div className="muted" style={{ marginTop: 8 }}>👥 {c.students_count} {t('students', lang)}</div>
-          </div>
+          <CourseCard key={c.id} course={c} lang={lang} onOpen={(id) => go('course', id)} />
         ))}
       </div>
       <AdSlot />
     </div>
+  );
+}
+
+/** One catalogue card. It is a real link so a course can be reached by
+ *  keyboard, opened in a new tab and followed by a crawler; a plain click
+ *  still goes through the in-app router. The rating is only shown once it
+ *  has ratings behind it: the seed data carries stars with a count of zero. */
+export function CourseCard({ course: c, lang, onOpen }: { course: Course; lang: Lang; onOpen: (id: number) => void }) {
+  const title = pick(lang, c.title_en, c.title_hi, c.title_mr);
+  return (
+    <a className="card course-card" href={`/course/${c.id}`}
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        onOpen(c.id);
+      }}>
+      <div className="thumb" style={{ background: c.thumb_color }} aria-hidden="true">{title.charAt(0)}</div>
+      <strong>{title}</strong>
+      <div className="muted" style={{ margin: '4px 0 8px' }}>
+        Class {c.class_grade} · {c.board}
+      </div>
+      <div>
+        <span className="badge">{c.difficulty}</span>
+        {c.stream && <span className="badge gray">{streamName(c.stream, lang)}</span>}
+        <span className="badge gray">⏱ {Math.round(c.duration_min / 60)}h</span>
+        {c.ratings_count > 0 && <span className="badge orange">★ {c.rating}</span>}
+      </div>
+      <div className="muted" style={{ marginTop: 8 }}>
+        {c.students_count > 0 ? <>👥 {c.students_count} {t('students', lang)}</> : <>🆕 {t('newCourse', lang)}</>}
+      </div>
+    </a>
   );
 }
