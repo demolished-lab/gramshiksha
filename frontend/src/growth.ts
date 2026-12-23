@@ -49,7 +49,19 @@ function withBuildDonation(cfg: GrowthConfig): GrowthConfig {
   return { ...cfg, donate: { upi, url: cfg.donate?.url ?? null } };
 }
 
-export async function fetchGrowthConfig(): Promise<GrowthConfig> {
+let inflight: Promise<GrowthConfig> | null = null;
+
+export function fetchGrowthConfig(): Promise<GrowthConfig> {
+  // Several parts of the shell ask for this on first paint. Each one used to
+  // see an empty cache and start its own request, so one page load cost three
+  // identical calls; share the first one instead.
+  if (!inflight) {
+    inflight = loadGrowthConfig().finally(() => { inflight = null; });
+  }
+  return inflight;
+}
+
+async function loadGrowthConfig(): Promise<GrowthConfig> {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
     if (raw) {
