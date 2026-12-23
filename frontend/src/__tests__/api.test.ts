@@ -6,7 +6,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   apiAdminUsers, apiApproveUser, apiCourses, apiDeletePick, apiLocate, apiLogin, apiMaterialUrl,
-  apiMaterials, apiMe, apiMyRequests, apiReadingList, apiResetConfirm, apiResetRequest, apiSavePick,
+  apiMaterials, apiMe, apiMyRequests, apiPracticeQuestions, apiReadingList, apiResetConfirm, apiResetRequest, apiSavePick,
   apiSuspendUser, apiTextbookOpenUrl, apiUploadMaterial,
 } from '../api';
 
@@ -61,6 +61,27 @@ describe('request framing', () => {
     fetchMock.mockResolvedValue(jsonResponse(200, []));
     await apiMaterials({ board: 'CBSE' });
     expect(lastCall().url).toBe('/api/materials?limit=100&board=CBSE');
+  });
+
+  it('carries the HTTP status on a failed request', async () => {
+    // A caller has to tell the sign-in wall (401) from a server failure to
+    // offer the right way out.
+    fetchMock.mockResolvedValue(jsonResponse(401, { detail: 'Not authenticated' }));
+
+    const error = await apiMe().catch((e: unknown) => e);
+
+    expect((error as Error).message).toBe('Not authenticated');
+    expect((error as { status?: number }).status).toBe(401);
+  });
+
+  it('scopes practice questions by class, board and subject', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(200, []));
+    await apiPracticeQuestions({
+      class_grade: 8, board: 'Maharashtra SSC', subject_name: 'Mathematics',
+      difficulty: 'easy', limit: 10, lang: 'en',
+    });
+    expect(lastCall().url).toBe(
+      '/api/learn/practice/questions?class_grade=8&board=Maharashtra+SSC&subject_name=Mathematics&difficulty=easy&limit=10&lang=en');
   });
 
   it('posts multipart uploads untouched', async () => {

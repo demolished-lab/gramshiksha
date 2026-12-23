@@ -124,7 +124,11 @@ async function req<T>(path: string, options: RequestInit = {}, settings: FetchSe
       const j = await res.json();
       detail = typeof j.detail === 'string' ? j.detail : JSON.stringify(j.detail ?? j);
     } catch { /* keep statusText */ }
-    throw new Error(detail);
+    // Carry the status so a caller can tell the sign-in wall (401/403) from
+    // a server failure and offer the right way out.
+    const err = new Error(detail) as Error & { status?: number };
+    err.status = res.status;
+    throw err;
   }
   return res.json() as Promise<T>;
 }
@@ -271,7 +275,7 @@ export const apiQuizByChapter = (chapterId: number, lang: Lang) =>
 export const apiQuiz = (id: number, lang: Lang) => req<QuizDetail>(`/learn/quizzes/${id}?lang=${lang}`);
 export const apiQuizSubmit = (quizId: number, answers: { question_id: number; answer: unknown }[], timeTakenS: number) =>
   post<QuizResult>(`/learn/quizzes/${quizId}/submit`, { answers, time_taken_s: timeTakenS });
-export const apiPracticeQuestions = (opts: { subject_name?: string; topic?: string; difficulty?: string; limit?: number; lang?: Lang }) => {
+export const apiPracticeQuestions = (opts: { class_grade?: number; board?: string; subject_name?: string; topic?: string; difficulty?: string; limit?: number; lang?: Lang }) => {
   const p = new URLSearchParams();
   Object.entries(opts).forEach(([k, v]) => { if (v) p.set(k, String(v)); });
   return req<Question[]>(`/learn/practice/questions?${p.toString()}`);
