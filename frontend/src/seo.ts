@@ -160,3 +160,18 @@ export function applySeo(pathname: string): void {
   upsertLink('canonical', canonical);
   applySchema(entry?.schema ?? null);
 }
+
+/**
+ * A screen whose title depends on data it fetches (a course) calls this once
+ * that data is in, so the tab, the shared link preview and the structured
+ * data carry the real name instead of the route's generic one.
+ */
+export function applyPageSeo(title: string, description: string, schema: Record<string, unknown> | null = null): void {
+  document.title = title;
+  upsertMeta('name', 'description', description);
+  upsertMeta('property', 'og:title', title);
+  upsertMeta('property', 'og:description', description);
+  upsertMeta('name', 'twitter:title', title);
+  upsertMeta('name', 'twitter:description', description);
+  applySchema(schema);
+}

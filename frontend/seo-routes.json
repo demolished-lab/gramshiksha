@@ -399,7 +399,7 @@
       "pattern": "^/course/[1-9][0-9]*$",
       "title": "Course | GramShiksha Academy",
       "description": "Course lessons, chapters and practice on GramShiksha Academy.",
-      "robots": "noindex, follow",
+      "robots": "index, follow",
       "schema": null
     },
     {
