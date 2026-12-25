@@ -1,0 +1,170 @@
+[
+  {
+    "id": 21,
+    "title_en": "Physics — Class 11 (CBSE)",
+    "desc_en": "Complete Physics course for Class 11 (CBSE) with lessons, practice and quizzes.",
+    "class_grade": 11,
+    "board": "CBSE",
+    "duration_min": 380
+  },
+  {
+    "id": 8,
+    "title_en": "Math Fun — Class 1",
+    "desc_en": "Complete Mathematics course for Class 1 (Maharashtra SSC) with lessons, practice and quizzes.",
+    "class_grade": 1,
+    "board": "Maharashtra SSC",
+    "duration_min": 80
+  },
+  {
+    "id": 12,
+    "title_en": "Mathematics — Class 4 (SSC)",
+    "desc_en": "Complete Mathematics course for Class 4 (Maharashtra SSC) with lessons, practice and quizzes.",
+    "class_grade": 4,
+    "board": "Maharashtra SSC",
+    "duration_min": 130
+  },
+  {
+    "id": 18,
+    "title_en": "Mathematics — Class 3 (CBSE)",
+    "desc_en": "Complete Mathematics course for Class 3 (CBSE) with lessons, practice and quizzes.",
+    "class_grade": 3,
+    "board": "CBSE",
+    "duration_min": 110
+  },
+  {
+    "id": 14,
+    "title_en": "Mathematics — Class 9 (SSC)",
+    "desc_en": "Complete Mathematics course for Class 9 (Maharashtra SSC) with lessons, practice and quizzes.",
+    "class_grade": 9,
+    "board": "Maharashtra SSC",
+    "duration_min": 300
+  },
+  {
+    "id": 7,
+    "title_en": "Hindi — Class 7 (SSC)",
+    "desc_en": "Complete Hindi course for Class 7 (Maharashtra SSC) with lessons, practice and quizzes.",
+    "class_grade": 7,
+    "board": "Maharashtra SSC",
+    "duration_min": 150
+  },
+  {
+    "id": 13,
+    "title_en": "Science — Class 9 (SSC)",
+    "desc_en": "Complete Science course for Class 9 (Maharashtra SSC) with lessons, practice and quizzes.",
+    "class_grade": 9,
+    "board": "Maharashtra SSC",
+    "duration_min": 300
+  },
+  {
+    "id": 15,
+    "title_en": "Chemistry — Class 11 (HSC)",
+    "desc_en": "Complete Chemistry course for Class 11 (Maharashtra HSC) with lessons, practice and quizzes.",
+    "class_grade": 11,
+    "board": "Maharashtra HSC",
+    "duration_min": 360
+  },
+  {
+    "id": 10,
+    "title_en": "Math Fun — Class 2",
+    "desc_en": "Complete Mathematics course for Class 2 (Maharashtra SSC) with lessons, practice and quizzes.",
+    "class_grade": 2,
+    "board": "Maharashtra SSC",
+    "duration_min": 90
+  },
+  {
+    "id": 16,
+    "title_en": "Biology — Class 11 (HSC)",
+    "desc_en": "Complete Biology course for Class 11 (Maharashtra HSC) with lessons, practice and quizzes.",
+    "class_grade": 11,
+    "board": "Maharashtra HSC",
+    "duration_min": 360
+  },
+  {
+    "id": 4,
+    "title_en": "Mathematics — Class 10 (CBSE)",
+    "desc_en": "Complete Mathematics course for Class 10 (CBSE) with lessons, practice and quizzes.",
+    "class_grade": 10,
+    "board": "CBSE",
+    "duration_min": 340
+  },
+  {
+    "id": 1,
+    "title_en": "Science — Class 8 (SSC)",
+    "desc_en": "Complete Science course for Class 8 (Maharashtra SSC) with lessons, practice and quizzes.",
+    "class_grade": 8,
+    "board": "Maharashtra SSC",
+    "duration_min": 240
+  },
+  {
+    "id": 3,
+    "title_en": "Science — Class 10 (CBSE)",
+    "desc_en": "Complete Science course for Class 10 (CBSE) with lessons, practice and quizzes.",
+    "class_grade": 10,
+    "board": "CBSE",
+    "duration_min": 320
+  },
+  {
+    "id": 19,
+    "title_en": "Our World — Class 4 (CBSE)",
+    "desc_en": "Complete Environmental Studies course for Class 4 (CBSE) with lessons, practice and quizzes.",
+    "class_grade": 4,
+    "board": "CBSE",
+    "duration_min": 110
+  },
+  {
+    "id": 6,
+    "title_en": "Marathi — Class 6 (SSC)",
+    "desc_en": "Complete Marathi course for Class 6 (Maharashtra SSC) with lessons, practice and quizzes.",
+    "class_grade": 6,
+    "board": "Maharashtra SSC",
+    "duration_min": 140
+  },
+  {
+    "id": 17,
+    "title_en": "English Fun — Class 2 (CBSE)",
+    "desc_en": "Complete English course for Class 2 (CBSE) with lessons, practice and quizzes.",
+    "class_grade": 2,
+    "board": "CBSE",
+    "duration_min": 90
+  },
+  {
+    "id": 5,
+    "title_en": "Marathi — Class 5 (SSC)",
+    "desc_en": "Complete Marathi course for Class 5 (Maharashtra SSC) with lessons, practice and quizzes.",
+    "class_grade": 5,
+    "board": "Maharashtra SSC",
+    "duration_min": 120
+  },
+  {
+    "id": 20,
+    "title_en": "English — Class 9 (CBSE)",
+    "desc_en": "Complete English course for Class 9 (CBSE) with lessons, practice and quizzes.",
+    "class_grade": 9,
+    "board": "CBSE",
+    "duration_min": 220
+  },
+  {
+    "id": 11,
+    "title_en": "Our World — Class 3 (EVS)",
+    "desc_en": "Complete Environmental Studies course for Class 3 (Maharashtra SSC) with lessons, practice and quizzes.",
+    "class_grade": 3,
+    "board": "Maharashtra SSC",
+    "duration_min": 100
+  },
+  {
+    "id": 2,
+    "title_en": "Mathematics — Class 8 (SSC)",
+    "desc_en": "Complete Mathematics course for Class 8 (Maharashtra SSC) with lessons, practice and quizzes.",
+    "class_grade": 8,
+    "board": "Maharashtra SSC",
+    "duration_min": 260
+  },
+  {
+    "id": 9,
+    "title_en": "Physics — Class 12 (HSC)",
+    "desc_en": "Complete Physics course for Class 12 (Maharashtra HSC) with lessons, practice and quizzes.",
+    "class_grade": 12,
+    "board": "Maharashtra HSC",
+    "duration_min": 400
+  }
+]
