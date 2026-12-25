@@ -43,7 +43,11 @@ export default function Practice({ lang }: { lang: Lang }) {
       .catch((e) => { setError(String(e)); setLoading(false); });
   };
 
-  useEffect(() => { apiBoards().then(setBoards).catch(() => {}); }, []);
+  // The class and board selects are optional chrome: a response that is not
+  // the expected list must never take the whole page down with it.
+  useEffect(() => {
+    apiBoards().then((rows) => setBoards(Array.isArray(rows) ? rows : [])).catch(() => {});
+  }, []);
   useEffect(() => {
     if (scope.grade && scope.board) apiSubjects(Number(scope.grade), scope.board).then(setSubjects).catch(() => setSubjects([]));
     else setSubjects([]);
