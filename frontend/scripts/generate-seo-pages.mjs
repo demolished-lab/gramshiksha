@@ -133,36 +133,78 @@ for (const entry of staticEntries) {
 // description, robots and Course JSON-LD before any JavaScript runs. Course
 // cards are plain links now, and this is what makes those links land on real
 // content for a crawler or a shared link preview.
-let courseEntries = [];
-try {
-  const res = await fetch(`${site}/api/courses?limit=100&sort=popular`, {
-    signal: AbortSignal.timeout(20_000),
-  });
-  if (!res.ok) throw new Error(`API ${res.status}`);
-  const payload = await res.json();
-  courseEntries = (payload.items ?? []).map((c) => ({
-    path: `/course/${c.id}`,
+//
+// The catalogue lives behind a backend that sleeps on the free tier, so the
+// build takes whichever of these answers: the live API, or seo-courses.json,
+// a committed snapshot. Refresh the snapshot whenever courses are added with
+// `SEO_WRITE_SNAPSHOT=1 npm run build` while the backend is awake.
+const COURSE_SNAPSHOT = join(root, 'seo-courses.json');
+const COURSE_FIELDS = ['id', 'title_en', 'desc_en', 'class_grade', 'board', 'duration_min'];
+
+const readSnapshot = async () => {
+  try {
+    return JSON.parse(await readFile(COURSE_SNAPSHOT, 'utf8'));
+  } catch {
+    return [];
+  }
+};
+
+const fetchCatalogue = async () => {
+  const items = [];
+  for (let offset = 0; ; offset += 100) {
+    const res = await fetch(`${site}/api/courses?limit=100&offset=${offset}&sort=popular`, {
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const payload = await res.json();
+    const page = Array.isArray(payload) ? payload : payload.items;
+    if (!Array.isArray(page)) throw new Error('unexpected catalogue shape');
+    items.push(...page);
+    if (page.length < 100) return items;
+  }
+};
+
+const loadCourses = async () => {
+  try {
+    return { courses: await fetchCatalogue(), live: true };
+  } catch (err) {
+    const snapshot = await readSnapshot();
+    console.warn(`SEO: course catalogue unavailable (${err instanceof Error ? err.message : err}); using seo-courses.json (${snapshot.length} courses).`);
+    return { courses: snapshot, live: false };
+  }
+};
+
+const { courses, live } = await loadCourses();
+
+if (live && process.env.SEO_WRITE_SNAPSHOT === '1') {
+  const trimmed = courses.map((course) => Object.fromEntries(
+    COURSE_FIELDS.filter((key) => course[key] !== undefined && course[key] !== null).map((key) => [key, course[key]]),
+  ));
+  await writeFile(COURSE_SNAPSHOT, `${JSON.stringify(trimmed, null, 2)}\n`, 'utf8');
+  console.log(`SEO: wrote seo-courses.json (${trimmed.length} courses).`);
+}
+
+const courseEntries = courses
+  .filter((course) => Number.isInteger(course.id) && course.title_en && course.desc_en)
+  .map((course) => ({
+    path: `/course/${course.id}`,
     // Seed titles already read "Physics — Class 11 (CBSE)"; repeating the
     // class and board after that just doubles them in the tab.
-    title: `${c.title_en} | GramShiksha Academy`,
-    description: c.desc_en,
+    title: `${course.title_en} | GramShiksha Academy`,
+    description: course.desc_en,
     robots: 'index, follow',
     sitemap: true,
     priority: 0.6,
     changefreq: 'weekly',
-    h1: c.title_en,
-    summary: c.desc_en,
-    schema: courseSchema(c, `${site}/course/${c.id}`),
+    h1: course.title_en,
+    summary: course.desc_en,
+    schema: courseSchema(course, `${site}/course/${course.id}`),
   }));
-  for (const entry of courseEntries) {
-    const file = join(dist, `${entry.path}.html`);
-    await mkdir(dirname(file), { recursive: true });
-    await writeFile(file, withHead(entry), 'utf8');
-  }
-} catch (err) {
-  // A sleeping free-tier backend must never fail the frontend build; the
-  // route then falls back to the client-rendered shell as before.
-  console.warn(`SEO: course pages skipped (${err instanceof Error ? err.message : err})`);
+
+for (const entry of courseEntries) {
+  const file = join(dist, `${entry.path}.html`);
+  await mkdir(dirname(file), { recursive: true });
+  await writeFile(file, withHead(entry), 'utf8');
 }
 
 const sitemapEntries = [
