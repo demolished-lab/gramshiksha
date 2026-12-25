@@ -19,6 +19,8 @@ test.beforeEach(async ({ page }) => {
     else if (url.pathname.endsWith('/progress/summary')) body = { lessons_completed: 4, quiz_avg_pct: 82, week_minutes: 50, badges: [], certificates: [] };
     else if (url.pathname.endsWith('/notifications')) body = [];
     else if (url.pathname.endsWith('/growth/reading-list')) body = [];
+    // Practice reads these for its class/board/subject filters.
+    else if (url.pathname.endsWith('/meta/boards') || url.pathname.endsWith('/meta/subjects')) body = [];
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
   });
   await page.goto('/dashboard');
